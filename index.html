@@ -84,8 +84,11 @@ button.ghost{width:100%;margin-top:10px;background:transparent;color:#cdb9a6;bor
 .keys{font-size:18px;color:#cdb9a6;margin-top:10px;line-height:1.3}
 .touch .keys.k{display:none}.keys.t{display:none}.touch .keys.t{display:block}
 textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;background:#120a10;color:var(--ink);border:2px solid #000;border-radius:6px;padding:8px;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto;word-break:break-all}
+#invBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:60px;width:44px;height:44px;border-radius:10px;border:2px solid #fff3;background:#000a;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:4}
+table.inv{width:100%;border-collapse:collapse;font-size:18px}table.inv td{padding:6px 4px;border-bottom:1px solid #ffffff14;white-space:nowrap}table.inv td:first-child{white-space:normal}table.inv td:nth-child(n+2){text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000;margin-right:6px;vertical-align:-1px}.invtot{display:flex;justify-content:space-between;font-size:20px;padding:8px 0}.invtot b{color:#ffd86b;font-weight:normal}
 #setBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:8px;width:44px;height:44px;border-radius:10px;border:2px solid #fff3;background:#000a;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:4}
-#hud{padding-right:60px}
+#hud{padding-right:112px}
 #qt{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 54px);max-width:min(70vw,420px);font-size:18px;color:#e7d0ff;text-shadow:2px 2px 0 #000;pointer-events:none;line-height:1.05}
 #qt.done{color:#8fe3a2}
 .who{font:10px "Press Start 2P",monospace;color:var(--hz);line-height:1.5}
@@ -117,7 +120,7 @@ textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;
   <div class="m" id="cash">$0</div>
   <div class="m" id="depth">SURFACE</div>
 </div>
-<button id="setBtn" aria-label="Settings">⚙</button>
+<button id="invBtn" aria-label="Inventory and contracts">🎒</button><button id="setBtn" aria-label="Settings">⚙</button>
 <div id="qt"></div>
 <div id="side"></div>
 <div id="joy"><span class="ar au">▲</span><span class="ar ad">▼</span><span class="ar al">◀</span><span class="ar ar2">▶</span><div id="knob"></div><div id="joyHint">push to move</div></div>
@@ -126,6 +129,7 @@ textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;
 <div class="ov" id="story" style="z-index:8"><div class="panel">
   <div id="storyWho" class="who"></div><p id="storyTx" class="stx"></p><div id="storyRw" class="srw"></div>
   <button class="b big" id="storyOk">CONTINUE</button></div></div>
+<div class="ov" id="invOv" style="z-index:8"><div class="panel" id="invP"></div></div>
 <div class="ov" id="setOv" style="z-index:8"><div class="panel">
   <div class="sh-h"><b>SETTINGS</b></div>
   <h3>JOYSTICK</h3><div class="seg" id="segStick"><button data-v="fixed">Fixed spot</button><button data-v="float">Follows thumb</button></div>
@@ -152,7 +156,7 @@ textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;
   <h1>DEEP<br>CORE</h1>
   <p>Ares Deep Mining Co. needs a contractor. Drill down, haul ore up, sell it, upgrade your rig, go deeper.</p>
   <p>Take contracts from dispatch to uncover what happened to Crew 7, and earn relics you can't buy. Every part has three upgrade paths, and you can only commit to two.</p>
-  <div class="keys k">Arrows / WASD: drive, drill, fly<br>E: station · 1–6: items · P: cargo pod</div>
+  <div class="keys k">Arrows / WASD: drive, drill, fly<br>E: station · I: inventory · 1–7: items · P: cargo pod</div>
   <div class="keys t">Touch and drag anywhere: one-thumb joystick.<br>Push sideways to drive and drill, down to drill, up to fly.</div>
   <button class="b big" id="playBtn">PLAY</button>
   <button class="b ghost" id="newBtn" style="display:none">New game</button>
@@ -179,7 +183,7 @@ const OILC=11,FOSC=12,ARTC=18;
 const PATHS={
  drill:{n:'Drill',p:[
   {n:'Speed',t:['Hardened bit: drills 1.4× faster','Turbo gearbox: drills 2× faster','Overdrive: drills 3× faster']},
-  {n:'Width',t:['Wide bit: digs 3 tiles across (sideways it cuts upward, so your floor stays flat)','Ore splitter: 25% chance of double ore','Mega bit: digs 5 tiles across (floor still stays flat)']},
+  {n:'Width',t:['Wide bit: digs 3 tiles across (sideways it cuts upward, so your floor stays flat)','Ore splitter: 25% chance of double ore','Rock breaker: the wide cut also smashes boulders']},
   {n:'Hardness',t:['Carbide tips: drills boulders','Diamond tips: drills obsidian, deep dirt half as hard','Plasma core: depth no longer slows you']}]},
  hull:{n:'Hull',p:[
   {n:'Armor',t:['Steel plates: +30 HP','Composite armor: +70 HP','Titan shell: +130 HP']},
@@ -421,7 +425,7 @@ const parts=[],floats=[];
 const cargoN=()=>S.cargo.reduce((a,b)=>a+b,0),keepCore=()=>S.q&&S.q.i<MAIN.length,cargoV=()=>S.cargo.reduce((a,n,i)=>a+(i===9&&keepCore()?0:n*ORES[i].v),0);
 function sellAll(){const v=Math.floor(cargoV()*K.sellK),c=S.cargo.slice();if(keepCore())c[9]=0;onSell(c);const core=keepCore()?S.cargo[9]:0;S.cargo=ORES.map(()=>0);S.cargo[9]=core;S.cash+=v;return v}
 function calc(){const u=S.up;K={
- drillPow:[1,1.4,2,3][u.drill[0]],wide:u.drill[1]>=3?2:u.drill[1]>=1?1:0,dbl:u.drill[1]>=2?.25:0,
+ drillPow:[1,1.4,2,3][u.drill[0]],wide:u.drill[1]>=1?1:0,wideRock:u.drill[1]>=3,dbl:u.drill[1]>=2?.25:0,
  rockOK:u.drill[2]>=1,obsOK:u.drill[2]>=2,depthK:[1,1,.5,0][u.drill[2]],hardK:u.drill[2]>=3?.5:1,
  maxHP:30+[0,30,70,130][u.hull[0]],heatK:[1,.8,.65,.5][u.hull[2]],fallK:[1,.65,.35,0][u.hull[1]],lavaK:[1,.6,.25,0][u.hull[2]],
  maxFuel:30+[0,20,50,100][u.fuel[0]],fuelK:[1,.8,.65,.5][u.fuel[1]],reserve:u.fuel[2]>=1,reclaim:u.fuel[2]>=2?.6:0,autoRecall:u.fuel[2]>=3,
@@ -456,7 +460,7 @@ const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'
 addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}
  if(e.code==='KeyE'||e.code==='Enter'){if(shopOpen)closeShop();else if(station())openShop()}
  if(e.code==='Escape'&&shopOpen)closeShop();
- if(e.code==='Digit1')useItem('kit');if(e.code==='Digit2')useItem('can');if(e.code==='Digit3')useItem('beacon');if(e.code==='Digit4')useItem('dyn');if(e.code==='Digit5')useItem('c4');if(e.code==='Digit6')useItem('post');if(e.code==='Digit7')useItem('cool');if(e.code==='KeyP')usePod()});
+ if(e.code==='Digit1')useItem('kit');if(e.code==='Digit2')useItem('can');if(e.code==='Digit3')useItem('beacon');if(e.code==='Digit4')useItem('dyn');if(e.code==='Digit5')useItem('c4');if(e.code==='Digit6')useItem('post');if(e.code==='Digit7')useItem('cool');if(e.code==='KeyP')usePod();if(e.code==='KeyI'||e.code==='Tab'){e.preventDefault();invOpen?closeInv():openInv()}});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
 const joy=$('joy'),knob=$('knob');let JR=56,jid=null,jx=0,jy=0,jbx=0,jby=0,lastDir='';
@@ -478,6 +482,17 @@ const jend=e=>{if(e.pointerId!==jid)return;jid=null;setKnob(0,0);joy.classList.r
 function openSet(){$('setOv').classList.add('open')}
 for(const [id,key] of [['segStick','stick'],['segSize','size'],['segBuzz','buzz'],['segMusic','music'],['segSfx','sfx']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[key]=['buzz','music','sfx'].includes(key)?b.dataset.v==='1':b.dataset.v;applySet();audioInit();audioVol()});
 $('setBtn').addEventListener('click',openSet);
+function invHTML(){const sk=K.sellK,rows=S.cargo.map((n,i)=>n?{i,n}:null).filter(Boolean),it=Object.keys(ITEMS).filter(k=>S.items[k]>0);
+ let h=`<div class="sh-h"><b>INVENTORY</b><span>$${fmt(S.cash)}</span></div><h3>CARGO <i>${cargoN()}/${K.cap} slots${sk>1?' · +'+Math.round((sk-1)*100)+'% sell bonus':''}</i></h3>`;
+ if(!rows.length)h+='<small class="cl">Empty. Go dig something up!</small>';
+ else h+='<table class="inv">'+rows.map(({i,n})=>{const keep=i===9&&keepCore(),u=Math.floor(ORES[i].v*sk);return `<tr><td><span class="dot" style="background:${ORES[i].c}"></span>${ORES[i].n}</td><td>×${n}</td><td>${keep?'story':'$'+fmt(u)}</td><td>${keep?'':'$'+fmt(u*n)}</td></tr>`}).join('')+`</table><div class="invtot"><span>Cargo value</span><b>$${fmt(Math.floor(cargoV()*sk))}</b></div>`;
+ h+='<h3>ITEMS</h3>'+(it.length?it.map(k=>`<div class="row"><div><b>${ITEMS[k].i} ${ITEMS[k].n} ×${S.items[k]}</b><small>${ITEMS[k].d}</small></div><button class="b" data-use="${k}">USE</button></div>`).join(''):'<small class="cl">No items. Buy some at the trade post.</small>');
+ h+=qHTML(true);h+=`<h3>STATS</h3><small class="cl">Deepest dive: ${fmt(S.q.maxD*12.5)} ft · Fuel ${S.fuel.toFixed(1)}/${K.maxFuel} L · Hull ${Math.ceil(S.hp)}/${K.maxHP} · Outposts ${S.posts.length}</small>`;
+ return h+'<button class="b big" data-use="close">BACK TO DIGGING</button>'}
+let invOpen=false;function openInv(){if(!started||shopOpen)return;invOpen=true;jid=null;setKnob(0,0);joy.classList.remove('act');$('invP').innerHTML=invHTML();$('invOv').classList.add('open');sfx.open()}
+function closeInv(){invOpen=false;$('invOv').classList.remove('open')}
+$('invBtn').addEventListener('click',()=>invOpen?closeInv():openInv());
+$('invOv').addEventListener('click',e=>{if(e.target.id==='invOv'){closeInv();return}const b=e.target.closest('[data-use]');if(!b)return;const k=b.dataset.use;closeInv();if(k!=='close')useItem(k)});
 $('setClose').addEventListener('click',()=>$('setOv').classList.remove('open'));
 $('storyOk').addEventListener('click',nextStory);
 function readInput(){
@@ -589,10 +604,10 @@ function claimMain(){const m=MAIN[S.q.i];if(!m||!qProg(m).done)return;sfx.quest(
 function showIntro(){const m=MAIN[S.q.i];if(m&&S.q.shown!==S.q.i){S.q.shown=S.q.i;story('📡 NEW CONTRACT: '+m.t.toUpperCase(),m.intro,'Goal: '+m.d)}}
 function newSide(){const un=ORES.map((o,i)=>i).filter(i=>i!==9&&ORES[i].min<=Math.max(S.q.maxD,6)),pool=un.slice(-4),ore=pool[Math.random()*pool.length|0],v=ORES[ore].v;
  const n=v<200?6+(Math.random()*5|0):v<2000?3+(Math.random()*4|0):1+(Math.random()*3|0);return{ore,n,have:0,rw:Math.round(n*v*.8/50)*50+250}}
-function qHTML(){const m=MAIN[S.q.i];let h='<h3>CONTRACTS <i>claim at any station</i></h3>';
- if(m){const p=qProg(m);h+=`<div class="card"><div class="ct"><b>📜 ${m.t}</b></div><small>${m.d}</small><small class="${p.done?'own':''}">${p.text}</small><small>Reward: ${rwStr(m.rw)}</small><button class="b" data-a="claim" ${p.done?'':'disabled'}>${p.done?'CLAIM':'IN PROGRESS'}</button></div>`}
+function qHTML(ro){const m=MAIN[S.q.i];let h='<h3>CONTRACTS <i>claim at any station</i></h3>';
+ if(m){const p=qProg(m);h+=`<div class="card"><div class="ct"><b>📜 ${m.t}</b></div><small>${m.d}</small><small class="${p.done?'own':''}">${p.text}</small><small>Reward: ${rwStr(m.rw)}</small>${ro?'':`<button class="b" data-a="claim" ${p.done?'':'disabled'}>${p.done?'CLAIM':'IN PROGRESS'}</button>`}</div>`}
  else h+='<small class="cl">Story complete. More contracts coming in a future update.</small>';
- const sd=S.q.side;if(sd){const ok=sd.have>=sd.n;h+=`<div class="card"><div class="ct"><b>📦 Side job</b></div><small>Sell ${sd.n} ${ORES[sd.ore].n}. Bonus on top of the sale price.</small><small class="${ok?'own':''}">Sold ${Math.min(sd.have,sd.n)}/${sd.n}</small><small>Reward: $${fmt(sd.rw)}</small><button class="b" data-a="claimS" ${ok?'':'disabled'}>${ok?'CLAIM':'IN PROGRESS'}</button></div>`}
+ const sd=S.q.side;if(sd){const ok=sd.have>=sd.n;h+=`<div class="card"><div class="ct"><b>📦 Side job</b></div><small>Sell ${sd.n} ${ORES[sd.ore].n}. Bonus on top of the sale price.</small><small class="${ok?'own':''}">Sold ${Math.min(sd.have,sd.n)}/${sd.n}</small><small>Reward: $${fmt(sd.rw)}</small>${ro?'':`<button class="b" data-a="claimS" ${ok?'':'disabled'}>${ok?'CLAIM':'IN PROGRESS'}</button>`}</div>`}
  h+='<h3>COLLECTIONS <i>found while digging</i></h3>'+[['f','🦴 Fossils',FOSN,'$30,000 + Fossil Bit relic'],['a','🏺 Ancient relics',ARTN,'$80,000 + Ancient Battery relic']].map(([k,t,Lx,rw])=>{const n=[0,1,2,3,4,5].filter(j=>S.col[k+j]).length;return `<div class="card"><div class="ct"><b>${t}</b><span style="color:#cdb9a6">${n}/6</span></div><small>${S.col[k+'done']?'Complete! Reward collected.':'Complete the set: '+rw}</small><div class="colrow">${Lx.map((x,j)=>`<span class="ci ${S.col[k+j]?'got':''}">${S.col[k+j]?x.n:'???'}</span>`).join('')}</div></div>`}).join('');
  const rk=Object.keys(S.relics);if(rk.length)h+='<h3>RELICS <i>only from contracts</i></h3>'+rk.map(k=>`<div class="row"><div><b style="color:${RELICS[k].c}">◆ ${RELICS[k].n}</b><small>${RELICS[k].d}</small></div></div>`).join('');
  return h}
@@ -646,12 +661,13 @@ function gainOre(i,tx,ty,force){const o=ORES[i],n=force?1:1+(Math.random()<K.dbl
  if(got){sfx.ore(i);floater(tx+.5,ty,'+'+o.n+(got>1?' ×'+got:''),o.c);if(K.reclaim)S.fuel=Math.min(K.maxFuel,S.fuel+K.reclaim*got);
   if(i===9)toast('You found the Core. It is warm. It is humming. It knows your name. (End of prototype — sell it for a fortune.)',true)}
  else floater(tx+.5,ty,'Cargo full!','#ff9a5a')}
-function breakTile(tx,ty,main){if(tx<0||tx>=W||ty<SURF||ty>=H-2)return;const v=tile(tx,ty);if(v===AIR||guarded(tx,ty)||(!main&&hardMsg(v,ty)))return;
+function breakTile(tx,ty,main){if(tx<0||tx>=W||ty<SURF||ty>=H-2)return;const v=tile(tx,ty);if(v===AIR||guarded(tx,ty)||(!main&&hardMsg(v,ty)&&!(v===ROCK&&K.wideRock&&ty<H-2)))return;
  S.tiles[ty*W+tx]=AIR;puff(tx+.5,ty+.5,8,tileCol(v,ty),{sx:.8,sy:.8,v:4,life:.6});
  if(isLore(v))foundLore(v-LORE0,tx,ty);else if(isOre(v))gainOre(v-ORE0,tx,ty);
  else if(v===OIL){gainOre(OILC,tx,ty);S.fuel=Math.min(K.maxFuel,S.fuel+2.5);puff(tx+.5,ty+.3,16,'#141418',{v:4,vy:-7,life:.9,g:16,sx:.5});tone(160,.18,'sine',.22,0,80);tone(120,.22,'sine',.18,.12,70);floater(tx+.5,ty+.6,'+2.5 L','#f2b52a')}
  else if(isFos(v)){gainOre(FOSC+v-FOS0,tx,ty,1);collect('f',v-FOS0)}else if(isArt(v)){gainOre(ARTC+v-ART0,tx,ty,1);collect('a',v-ART0)}
- if(v===LAVA){sfx.lava();const dmg=(8+(ty-SURF)*.12)*K.lavaK*(main?1:.5);if(dmg>0){floater(tx+.5,ty-.3,'LAVA!','#ffb347');hurt(dmg)}else floater(tx+.5,ty-.3,'Magma skin!','#ffb347')}}
+ if(v===LAVA){sfx.lava();const dmg=main?(8+(ty-SURF)*.12)*K.lavaK:0;if(!main){}else if(dmg>0){floater(tx+.5,ty-.3,'LAVA!','#ffb347');hurt(dmg)}else floater(tx+.5,ty-.3,'Magma skin!','#ffb347')}}
+function sweep(x,y){if(x<0||x>=W||y<SURF||y>=H-2)return;const v=tile(x,y);if(v===AIR||guarded(x,y)||(hardMsg(v,y)&&!(v===ROCK&&K.wideRock)))return;breakTile(x,y,false);S.fuel-=.2*K.fuelK;S.heat=Math.min(100,S.heat+3*K.heatK)}
 function finishDrill(){const {tx,ty,dir}=P.drill;P.drill=null;P.vx=P.vy=0;breakTile(tx,ty,true);S.q.drilled++;if(S.relics.quake&&S.q.drilled%12===0){blast(1.5,false);floater(tx+.5,ty,'QUAKE!','#c77dff')}
  for(let k=1;k<=K.wide;k++){if(dir==='down'){breakTile(tx-k,ty);breakTile(tx+k,ty)}else{breakTile(tx,ty-2*k+1);breakTile(tx,ty-2*k)}}}
 function update(dt){
@@ -670,6 +686,7 @@ function update(dt){
   P.vx=Math.max(-maxV,Math.min(maxV,P.vx));
   P.thrust=U;if(U)P.vy-=26*K.thrust*inp.ut*dt;P.vy+=18*K.grav*dt;P.vy=Math.max(-6.5*Math.sqrt(K.thrust)*K.climb,Math.min(22,P.vy));
   moveX(P.vx*dt);if(P.gr)P.odo+=P.vx*dt;const vb=P.vy;P.gr=false;
+  {const cc=Math.floor(P.x+P.w/2),cr=Math.floor(P.y+P.h/2);if(K.wide&&(cc!==P.lc||cr!==P.lr)&&cr>=SURF){if((L||R)&&!D){sweep(cc,cr-1);sweep(cc,cr-2)}else if(D){sweep(cc-1,cr);sweep(cc+1,cr)}}P.lc=cc;P.lr=cr}
   if(moveY(P.vy*dt)){if(vb>4&&P.gr){sfx.land(vb)}if(vb>4&&P.gr)puff(P.x+.4,P.y+P.h,6,'#b89a88',{k:'smoke',v:2,vy:-.5,life:.5,g:-1});if(vb>10.5&&P.gr)hurt((vb-10.5)*3.2*K.fallK);P.vy=0}
   if(U&&Math.random()<.7)puff(P.x+.4,P.y+P.h,1,S.up.engine[2]?'#7fd0ff':'#ffb347',{k:'flame',v:1,vy:3,life:.3,g:2});
   {const row=Math.floor(P.y+P.h/2),side=!D&&(!P.gr||!U);
@@ -986,7 +1003,7 @@ $('newBtn').addEventListener('click',()=>{audioInit();newGame();$('start').class
 camX=Math.max(0,P.x*TS-vw/2);camY=-TS*3;
 let last=performance.now(),saveT=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
- if(started&&!shopOpen&&!storyOpen&&!$('setOv').classList.contains('open')&&!document.hidden){update(dt);saveT+=dt;if(saveT>20){saveT=0;save()}}
+ if(started&&!shopOpen&&!storyOpen&&!invOpen&&!$('setOv').classList.contains('open')&&!document.hidden){update(dt);saveT+=dt;if(saveT>20){saveT=0;save()}}
  render(dt);audioTick();if(shopOpen)drawPreview();hudT-=dt;if(hudT<=0){hudT=.08;hud()}
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('show')}
  requestAnimationFrame(loop)}
