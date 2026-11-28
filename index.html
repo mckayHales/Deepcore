@@ -1023,6 +1023,8 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
+
+try{const _h=document.getElementById('hud'),_q=document.getElementById('qt');new ResizeObserver(()=>{_q.style.top=(_h.offsetHeight-6)+'px'}).observe(_h)}catch(e){}
 </script>
 </body>
 </html>
