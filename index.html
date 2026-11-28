@@ -564,7 +564,7 @@ function blast(rad,strong){sfx.boom(rad>2);const cx=P.x+P.w/2,cy=P.y+P.h/2,R=Mat
   const v=tile(x,y);if(v===GAS){setTimeout(()=>{if(tile(x,y)===GAS)gasBlast(x,y)},120);continue}if(v===AIR||v===OIL||v>=ORE0||(v===OBS&&!strong)||guarded(x,y))continue;
   S.tiles[y*W+x]=AIR;puff(x+.5,y+.5,5,tileCol(v,y),{sx:.9,sy:.9,v:8,life:.8})}
  puff(cx,cy,30,'#ffb347',{k:'flame',v:10,life:.6,g:-2,sx:1,sy:1});puff(cx,cy,16,'#8a7a80',{k:'smoke',v:4,life:1.3,g:-2,sx:1,sy:1});
- rings.push({x:cx,y:cy,r:rad,life:.45});flash=.22;shake=.5;P.drill=null;P.gr=false}
+ rings.push({x:cx,y:cy,r:rad,life:.45});flash=.22;shake=.5;cancelDrill();P.gr=false}
 const onPad=(x,y)=>y===SURF&&((x>=BX0&&x<=BX1)||(x>=GX0&&x<=GX1)),guarded=(x,y)=>onPad(x,y)||S.posts.some(o=>y===o.y+1&&x>=o.x&&x<=o.x+2);
 function canPost(){if(!P.gr||P.drill)return'Land somewhere first.';const c=Math.floor(P.x+P.w/2),r=Math.floor(P.y+P.h/2);
  if(r<SURF+4)return'Too shallow. Build outposts deeper underground.';
@@ -679,7 +679,9 @@ $('side').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(
 // ---------- physics ----------
 function hits(x,y){const x0=Math.floor(x),x1=Math.floor(x+P.w-1e-6),y0=Math.floor(y),y1=Math.floor(y+P.h-1e-6);
  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++)if(solid(xx,yy))return true;return false}
-function moveX(dx){P.x+=dx;if(hits(P.x,P.y)){P.x=dx>0?Math.floor(P.x+P.w-1e-6)-P.w:Math.floor(P.x)+1;P.vx=0}}
+function cancelDrill(){const d=P.drill;if(!d)return;P.x=d.sx;P.y=d.sy;P.drill=null;P.vx=P.vy=0}
+function unstick(){if(!hits(P.x,P.y))return;const fx=P.x,fy=P.y;for(let r=1;r<=8;r++)for(const [ax,ay] of [[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){const x=Math.floor(fx)+ax*r+(1-P.w)/2,y=Math.floor(fy)+ay*r+(1-P.h);if(!hits(x,y)){P.x=x;P.y=y;P.vx=P.vy=0;return}}}
+function moveX(dx){if(!dx)return;P.x+=dx;if(hits(P.x,P.y)){P.x=dx>0?Math.floor(P.x+P.w-1e-6)-P.w:Math.floor(P.x)+1;P.vx=0}}
 function moveY(dy){P.y+=dy;if(hits(P.x,P.y)){if(dy>0){P.y=Math.floor(P.y+P.h-1e-6)-P.h;P.gr=true}else P.y=Math.floor(P.y)+1;return true}if(P.y<-2){P.y=-2;P.vy=0}return false}
 const atBase=()=>!!station();
 function hardMsg(v,ty){if(ty>=H-2)return'Bedrock';if(v===ROCK&&!K.rockOK)return'Boulder: needs Carbide tips';if(v===OBS&&!K.obsOK)return'Obsidian: needs Diamond tips';return''}
@@ -707,7 +709,7 @@ function gasBlast(gx,gy){const q=[[gx,gy]],done=new Set();let first=true,dmax=0;
   for(let y=by-3;y<=by+3;y++)for(let x=bx-3;x<=bx+3;x++){if(x<0||x>=W||y<=SURF||y>=H-2||Math.hypot(x-bx,y-by)>Rr+.01)continue;const v=tile(x,y);if(v===AIR||guarded(x,y)||isLore(v))continue;
    if(v===GAS&&!(x===bx&&y===by)){q.push([x,y]);continue}S.tiles[y*W+x]=AIR;puff(x+.5,y+.5,4,tileCol(v,y),{sx:.9,sy:.9,v:8,life:.8})}
   puff(bx+.5,by+.5,34,'#c8ff7a',{k:'flame',v:11,life:.7,g:-2,sx:1,sy:1});puff(bx+.5,by+.5,16,'#7a8a60',{k:'smoke',v:4,life:1.4,g:-2,sx:1,sy:1});rings.push({x:bx+.5,y:by+.5,r:2.6,life:.45});
-  const dist=Math.hypot(P.x+P.w/2-(bx+.5),P.y+P.h/2-(by+.5));if(dist<4.2){dmax=Math.max(dmax,(14+d*.075)*(1-dist/4.6)*K.blastK*(1+.15*Math.min(3,done.size-1)));P.vy=-6;P.drill=null;P.gr=false}
+  const dist=Math.hypot(P.x+P.w/2-(bx+.5),P.y+P.h/2-(by+.5));if(dist<4.2){dmax=Math.max(dmax,(14+d*.075)*(1-dist/4.6)*K.blastK*(1+.15*Math.min(3,done.size-1)));cancelDrill();P.vy=-6;P.gr=false}
   if(first){toast('💥 GAS POCKET!');first=false}}
  if(dmax>1)hurt(dmax);sfx.boom(true);flash=.3;shake=.6}
 function sweep(x,y){if(x<0||x>=W||y<SURF||y>=H-2)return;const v=tile(x,y);if(v===AIR||guarded(x,y)||(hardMsg(v,y)&&!((v===ROCK&&K.wideRock)||(v===OBS&&K.wideObs))))return;breakTile(x,y,false);S.fuel-=.2*K.fuelK;S.heat=Math.min(100,S.heat+3*K.heatK)}
@@ -727,7 +729,7 @@ function update(dt){
   const maxV=4.2*K.speed*Math.max(.45,Math.abs(inp.hx)),acc=(P.gr?30:18)*K.speed;
   if(L&&!R){P.vx-=acc*dt;P.face=-1}else if(R&&!L){P.vx+=acc*dt;P.face=1}else P.vx*=Math.pow(P.gr?.0005:.004,dt);
   P.vx=Math.max(-maxV,Math.min(maxV,P.vx));
-  P.thrust=U;if(U)P.vy-=26*K.thrust*inp.ut*dt;P.vy+=18*K.grav*dt;P.vy=Math.max(-6.5*Math.sqrt(K.thrust)*K.climb,Math.min(22,P.vy));
+  unstick();P.thrust=U;if(U)P.vy-=26*K.thrust*inp.ut*dt;P.vy+=18*K.grav*dt;P.vy=Math.max(-6.5*Math.sqrt(K.thrust)*K.climb,Math.min(22,P.vy));
   moveX(P.vx*dt);if(P.gr)P.odo+=P.vx*dt;const vb=P.vy;P.gr=false;
   if(moveY(P.vy*dt)){if(vb>4&&P.gr){sfx.land(vb)}if(vb>4&&P.gr)puff(P.x+.4,P.y+P.h,6,'#b89a88',{k:'smoke',v:2,vy:-.5,life:.5,g:-1});if(vb>10.5&&P.gr)hurt((vb-10.5)*3.2*K.fallK);P.vy=0}
   if(U&&Math.random()<.7)puff(P.x+.4,P.y+P.h,1,S.up.engine[2]?'#7fd0ff':'#ffb347',{k:'flame',v:1,vy:3,life:.3,g:2});
@@ -742,7 +744,7 @@ function update(dt){
   else rescue('Out of fuel!')}
  {const d=P.drill;if(d){const v=tile(d.tx,d.ty),hf=v===OBS?3:v===ROCK?2.2:v===LAVA?2.5:isOre(v)?1.2:1;S.heat+=7.5*hf*(1+Math.max(0,d.ty-SURF)/300)*K.heatK*dt}
   else S.heat-=(P.gr?28:20)*dt;S.heat=Math.max(0,Math.min(100,S.heat));
-  if(S.heat>=100&&!S.hot){S.hot=true;P.drill=null;sfx.heat();hurt(8+K.maxHP*.18);puff(P.x+.4,P.y+.3,18,'#ff7a1a',{k:'flame',v:5,life:.6,g:-3});toast('Drill overheated! It scorched your hull. Let it cool (or use a Coolant Pack).')}
+  if(S.heat>=100&&!S.hot){S.hot=true;cancelDrill();sfx.heat();hurt(8+K.maxHP*.18);puff(P.x+.4,P.y+.3,18,'#ff7a1a',{k:'flame',v:5,life:.6,g:-3});toast('Drill overheated! It scorched your hull. Let it cool (or use a Coolant Pack).')}
   if(S.hot&&S.heat<40){S.hot=false;floater(P.x+.4,P.y,'Drill cooled','#9fd8ff')}
   if(S.heat>70&&Math.random()<.25)puff(P.x+(P.face>0?P.w+.15:-.15),P.y+.45,1,'#e8e0e0',{k:'smoke',v:.8,vy:-1.5,life:.8,g:-2})}
  const st_=station(),ab=!!st_;if(ab){S.heat=0;S.hot=false;S.trip.res=false;S.trip.pods=K.pods;if(!wasBase&&cargoN()>0&&!st_.garage)openShop()}wasBase=ab;
