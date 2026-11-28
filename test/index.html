@@ -424,7 +424,9 @@ function hsl2rgb(h,s2,l){const c=(1-Math.abs(2*l-1))*s2,x=c*(1-Math.abs((h/60)%2
 function buildDirt(){const im=ART.dirt,n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.drawImage(im,0,0,n,n);const src=g.getImageData(0,0,n,n).data;
  dirtTex=BC.map(bc=>{const k=[bc[0]/BC[0][0],bc[1]/BC[0][1],bc[2]/BC[0][2]],cc=document.createElement('canvas');cc.width=cc.height=n;const gg=cc.getContext('2d'),d=gg.createImageData(n,n);
   for(let i=0;i<d.data.length;i+=4){d.data[i]=src[i]*k[0];d.data[i+1]=src[i+1]*k[1];d.data[i+2]=src[i+2]*k[2];d.data[i+3]=255}gg.putImageData(d,0,0);return cc})}
-for(const [k,f] of [['body','rig_body.png'],['drill','rig_drill.png'],['emerald','emerald.png'],['dirt','dirt.png']]){const im=new Image();im.onload=()=>{ART[k]=im;if(k==='dirt')buildDirt()};im.src=ASSETS+f}
+let lavaPat=null;
+for(const [k,f] of [['body','rig_body.png'],['drill','rig_drill.png'],['dirt','dirt.png'],['lava','lava.png'],['rock','rock.png'],['obs','obsidian.png'],['oil','oil.png'],['lore0','lore_0.png'],...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['ore'+i,'ore_'+i+'.png'])]){const im=new Image();im.onload=()=>{ART[k]=im;if(k==='dirt')buildDirt();if(k==='lava'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);lavaPat=ctx.createPattern(c,'repeat')}};im.src=ASSETS+f}
+function artTile(im,X,Y,f=.92){const hh=TS*f,ww=hh*im.width/im.height,w2=Math.min(ww,TS*f),h2=w2*im.height/im.width;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,X+(TS-w2)/2,Y+(TS-h2)/2+TS*.02,w2,h2);ctx.imageSmoothingEnabled=false}
 function bodyFor(){const o=lk('body'),id=o.id;if(paintCache[id])return paintCache[id];const im=ART.body;if(id==='yellow')return paintCache[id]=im;
  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data,[th,ts,tl]=rgb2hsl(hex(o.c));
  for(let i=0;i<p.length;i+=4){if(p[i+3]<10)continue;const [h,s2,l]=rgb2hsl([p[i],p[i+1],p[i+2]]);if(h>28&&h<72&&s2>.3&&l>.15){const [r,gg,b]=hsl2rgb(th,Math.min(1,ts*Math.min(1.2,s2/.85)),Math.max(0,Math.min(1,l*(tl/.55))));p[i]=r;p[i+1]=gg;p[i+2]=b}}
@@ -888,15 +890,15 @@ function render(dt){
  const lf=(now*7|0)%6,glows=[],sparks=[];
  for(let y=y0;y<=y1;y++){const b=band(y);for(let x=x0;x<=x1;x++){const v=S.tiles[y*W+x],X=x*TS-camX,Y=y*TS-camY;
   if(v===AIR){if(y<SURF)continue;ctx.drawImage(wallT[b],X,Y,TS,TS);if(y>SURF&&solid(x,y-1))ctx.drawImage(shT,X,Y,TS,TS);if(solid(x-1,y))ctx.drawImage(shL,X,Y,TS,TS);if(solid(x+1,y))ctx.drawImage(shR,X,Y,TS,TS);continue}
-  if(v===LAVA){ctx.drawImage(lavaT[lf],X,Y,TS,TS);glows.push([X,Y,'#ff6a1a',.32])}else if(dirtTex){ctx.imageSmoothingEnabled=true;ctx.drawImage(dirtTex[b],(x&3)*64,(y&3)*64,64,64,X,Y,TS+.5,TS+.5);ctx.imageSmoothingEnabled=false}else ctx.drawImage(dirtT[b][(x*7+y*13)%3],X,Y,TS,TS);
-  if(v===ROCK)ctx.drawImage(rockT[(x*5+y*3)%3],X,Y,TS,TS);else if(v===OBS)ctx.drawImage(obsT[(x+y)%2],X,Y,TS,TS);
-  else if(v===OIL)ctx.drawImage(oilT[(now*3|0)%3],X,Y,TS,TS);
+  if(v===LAVA){if(lavaPat){lavaPat.setTransform(new DOMMatrix().translate(-camX+now*6,-camY+Math.sin(now*.7)*4).scale(TS/64));ctx.fillStyle=lavaPat;ctx.fillRect(X,Y,TS+.5,TS+.5)}else ctx.drawImage(lavaT[lf],X,Y,TS,TS);glows.push([X,Y,'#ff6a1a',.32])}else if(dirtTex){ctx.imageSmoothingEnabled=true;ctx.drawImage(dirtTex[b],(x&3)*64,(y&3)*64,64,64,X,Y,TS+.5,TS+.5);ctx.imageSmoothingEnabled=false}else ctx.drawImage(dirtT[b][(x*7+y*13)%3],X,Y,TS,TS);
+  if(v===ROCK){if(ART.rock)artTile(ART.rock,X,Y,1);else ctx.drawImage(rockT[(x*5+y*3)%3],X,Y,TS,TS)}else if(v===OBS){if(ART.obs)artTile(ART.obs,X,Y,1);else ctx.drawImage(obsT[(x+y)%2],X,Y,TS,TS)}
+  else if(v===OIL){if(ART.oil)artTile(ART.oil,X,Y,.95);else ctx.drawImage(oilT[(now*3|0)%3],X,Y,TS,TS)}
   else if(v===GAS&&S.relics.scanner){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(now*3+x);ctx.drawImage(glow('#9dff6a'),X-TS*.3,Y-TS*.3,TS*1.6,TS*1.6);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(190,255,150,.7)';circ(ctx,X+TS*.35,Y+TS*.55,TS*.07);circ(ctx,X+TS*.6,Y+TS*.4,TS*.05)}
   else if(v===GAS){const ph=(now*.5+hash(x,y)*7)%5;if(ph<.6){ctx.fillStyle=`rgba(190,255,150,${.28*Math.sin(ph/.6*Math.PI)})`;circ(ctx,X+TS*.35,Y+TS*(.7-ph*.4),TS*.06);circ(ctx,X+TS*.6,Y+TS*(.8-ph*.5),TS*.045)}}
   else if(isFos(v))ctx.drawImage(fosT[v-FOS0],X,Y,TS,TS);
   else if(isArt(v)){ctx.drawImage(artT[v-ART0],X,Y,TS,TS);glows.push([X,Y,'#ffd27a',.18+.07*Math.sin(now*2+x)]);sparks.push([X,Y,hash(x,y)])}
-  else if(isLore(v)){ctx.drawImage(loreT[v-LORE0],X,Y,TS,TS);glows.push([X,Y,LORE[v-LORE0].c,.35+.15*Math.sin(now*4)])}
-  else if(isOre(v)){const i=v-ORE0;if(i===5&&ART.emerald){const e=ART.emerald,hh=TS*.92,ww=hh*e.width/e.height;ctx.imageSmoothingEnabled=true;ctx.drawImage(e,X+(TS-ww)/2,Y+TS*.04,ww,hh);ctx.imageSmoothingEnabled=false}else ctx.drawImage(oreT[i],X,Y,TS,TS);if(i>=3)glows.push([X,Y,ORES[i].c,(i>=5?.26:.12)+.08*Math.sin(now*2+x+y)]);if(i>=2)sparks.push([X,Y,hash(x,y)])}
+  else if(isLore(v)){if(v===LORE0&&ART.lore0)artTile(ART.lore0,X,Y,.9);else ctx.drawImage(loreT[v-LORE0],X,Y,TS,TS);glows.push([X,Y,LORE[v-LORE0].c,.35+.15*Math.sin(now*4)])}
+  else if(isOre(v)){const i=v-ORE0;if(ART['ore'+i])artTile(ART['ore'+i],X,Y,i===9?.95:.9);else ctx.drawImage(oreT[i],X,Y,TS,TS);if(i>=3)glows.push([X,Y,ORES[i].c,(i>=5?.26:.12)+.08*Math.sin(now*2+x+y)]);if(i>=2)sparks.push([X,Y,hash(x,y)])}
   const up=!solid(x,y-1),dn=y<H-1&&!solid(x,y+1),l=!solid(x-1,y),r=!solid(x+1,y);
   if(up)ctx.drawImage(y===SURF?crustT:edT,X,Y,TS,TS);if(dn)ctx.drawImage(edB,X,Y,TS,TS);if(l)ctx.drawImage(edL,X,Y,TS,TS);if(r)ctx.drawImage(edR,X,Y,TS,TS);
   if(y>SURF&&up){if(l)ctx.drawImage(cornT[b][0],X,Y,TS,TS);if(r)ctx.drawImage(cornT[b][1],X,Y,TS,TS)}
