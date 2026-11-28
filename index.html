@@ -186,9 +186,9 @@ const PATHS={
   {n:'Width',t:['Wide bit: digs 3 tiles across (sideways it cuts upward, floor stays flat)','Ore splitter: 10% chance of double ore','Ore splitter II: 20% double ore','Rock breaker: wide cut smashes boulders','Ore splitter III: 30% double ore','Obsidian breaker: wide cut smashes obsidian']},
   {n:'Hardness',t:['Carbide tips: drills boulders','Tungsten tips: boulders 25% faster','Diamond tips: drills obsidian','Deep-rated bit: deep ground 30% softer','Plasma edge: deep ground 60% softer, hard rock 2× faster','Plasma core: deep ground 80% softer']}]},
  hull:{n:'Hull',p:[
-  {n:'Armor',t:['Steel plates: +20 HP','Riveted plating: +45 HP','Composite armor: +80 HP','Ceramic composite: +130 HP','Titan shell: +200 HP','Neutronium shell: +300 HP']},
+  {n:'Armor',t:['Steel plates: +20 HP, −7% gas blasts','Riveted plating: +45 HP, −14% gas blasts','Composite armor: +80 HP, −20% gas blasts','Ceramic composite: +130 HP, −26% gas blasts','Titan shell: +200 HP, −32% gas blasts','Neutronium shell: +300 HP, −38% gas blasts']},
   {n:'Suspension',t:['Shock struts: −20% fall damage','Coil-overs: −35% fall damage','Hydraulic legs: −50% fall damage','Air ride: −60% fall damage','Mag-lev dampers: −68% fall damage','Grav landing: −75% fall damage']},
-  {n:'Heat shield',t:['Ceramic tiles: −20% lava & blast damage, drill 10% cooler','Coolant loop: −35% lava damage, 20% cooler','Heat sinks: −50% lava damage, 30% cooler','Cryo plating: −60% lava damage, 38% cooler','Magma skin: −70% lava damage, 45% cooler','Star-forged hull: −78% lava damage, 50% cooler']}]},
+  {n:'Heat shield',t:['Ceramic tiles: −20% lava & gas blasts, drill 10% cooler','Coolant loop: −35% lava, −34% gas, 20% cooler','Heat sinks: −50% lava, −46% gas, 30% cooler','Cryo plating: −60% lava, −56% gas, 38% cooler','Magma skin: −70% lava, −64% gas, 45% cooler','Star-forged hull: −78% lava, −70% gas, 50% cooler']}]},
  fuel:{n:'Fuel',p:[
   {n:'Capacity',t:['Long tank: +15 L','Twin tanks: +35 L','Saddle tanks: +60 L','Mega tanks: +100 L','Bladder tanks: +150 L','Bottomless tank: +220 L']},
   {n:'Efficiency',t:['Tuned injectors: −10% fuel use','Turbo injectors: −18% fuel use','Hybrid cells: −25% fuel use','Fuel cells: −32% fuel use','Fusion cell: −38% fuel use','Zero-point cell: −44% fuel use']},
@@ -286,7 +286,7 @@ function addSpecials(t,seed){const r=rng((seed^0x5eed)>>>0),ok=i=>t[i]===DIRT;
  for(let k=0;k<30;k++){let x=2+(r()*(W-4)|0),y=SURF+35+(r()*285|0);const len=3+(r()*7|0);for(let s=0;s<len;s++){const i=y*W+x;if(y>SURF+3&&y<H-4&&x>0&&x<W-1&&(ok(i)||t[i]===ROCK))t[i]=OIL;if(r()<.6)x+=r()<.5?-1:1;else y+=r()<.5?-1:1}}
  const put=(base,n,d0,dr,guar)=>{for(let k=0;k<n;k++){for(let tries=0;tries<40;tries++){const y=SURF+d0+(r()*dr|0),x=1+(r()*(W-2)|0),i=y*W+x;if(y<H-4&&ok(i)){t[i]=base+(k<6&&guar?k:(r()*6|0));break}}}};
  put(FOS0,40,18,220,1);put(ART0,18,130,270,1)}
-function addGas(t,seed){const r=rng((seed^0x9a5)>>>0);for(let k=0;k<170;k++){for(let tries=0;tries<30;tries++){const d=GASD+(Math.pow(r(),.8)*(H-GASD-12)|0),y=SURF+d,x=1+(r()*(W-2)|0),i=y*W+x;if(y<H-4&&t[i]===DIRT){t[i]=GAS;break}}}}
+function addGas(t,seed){const r=rng((seed^0x9a5)>>>0);for(let k=0;k<100;k++){for(let tries=0;tries<30;tries++){const d=GASD+(Math.pow(r(),.8)*(H-GASD-12)|0),y=SURF+d,x=1+(r()*(W-2)|0),i=y*W+x;if(y<H-4&&t[i]===DIRT){t[i]=GAS;break}}}}
 function gen(seed){
  const r=rng(seed),t=new Uint8Array(W*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -460,18 +460,18 @@ const A_=(arr,l)=>arr[Math.min(l,arr.length-1)];
 function calc(){const u=S.up,d=u.drill,h=u.hull,f=u.fuel,c=u.cargo,e=u.engine;K={
  drillPow:A_([1,1.4,1.9,2.6,3.5,4.6,6],d[0]),wide:d[1]>=1?1:0,dbl:A_([0,0,.1,.2,.2,.3,.3],d[1]),wideRock:d[1]>=4,wideObs:d[1]>=6,
  rockOK:d[2]>=1,obsOK:d[2]>=3,depthK:A_([1,1,1,1,.7,.4,.2],d[2]),hardK:A_([1,1,.75,.75,.75,.5,.45],d[2]),
- maxHP:30+A_([0,20,45,80,130,200,300],h[0]),fallK:A_([1,.8,.65,.5,.4,.32,.25],h[1]),lavaK:A_([1,.8,.65,.5,.4,.3,.22],h[2]),heatK:A_([1,.9,.8,.7,.62,.55,.5],h[2]),
+ maxHP:30+A_([0,20,45,80,130,200,300],h[0]),fallK:A_([1,.8,.65,.5,.4,.32,.25],h[1]),lavaK:A_([1,.8,.65,.5,.4,.3,.22],h[2]),heatK:A_([1,.9,.8,.7,.62,.55,.5],h[2]),blastK:A_([1,.8,.66,.54,.44,.36,.3],h[2])*A_([1,.93,.86,.8,.74,.68,.62],h[0]),
  maxFuel:30+A_([0,15,35,60,100,150,220],f[0]),fuelK:A_([1,.9,.82,.75,.68,.62,.56],f[1]),reserve:f[2]>=1,resAmt:A_([0,.2,.3,.3,.3,.3,.5],f[2]),reclaim:A_([0,0,0,.4,.6,.6,.8],f[2]),autoRecall:f[2]>=5,
  cap:7+A_([0,5,10,16,24,34,46],c[0]),sellK:A_([1,1.05,1.09,1.13,1.18,1.24,1.3],c[1]),swap:c[2]>=1,pods:A_([0,0,1,2,3,4,5],c[2]),
  thrust:A_([1,1.15,1.3,1.5,1.7,1.95,2.2],e[0]),speed:A_([1,1.15,1.3,1.45,1.6,1.8,2],e[1]),grav:A_([1,.88,.8,.8,.7,.6,.55],e[2]),climb:A_([1,1,1,1.3,1.4,1.5,1.6],e[2])};
  const Rl=S.relics||{};if(Rl.prospector)K.dbl+=.1;if(Rl.gyro)K.fallK*=.75;if(Rl.lance){K.lavaK*=.6;K.heatK*=.85}if(Rl.heart){K.fuelK*=.85;K.sellK*=1.15}if(Rl.bones)K.drillPow*=1.1;if(Rl.ancient){K.fuelK*=.85;K.heatK*=.85}
- K.fuelK=Math.max(.45,K.fuelK);K.fallK=Math.max(.2,K.fallK);K.lavaK=Math.max(.18,K.lavaK);K.heatK=Math.max(.4,K.heatK)}
-function newGame(){const seed=Date.now()%1e9|0;S={seed,tiles:gen(seed),cash:20,up:{drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]},items:{kit:0,can:0,beacon:0,dyn:0,c4:0,post:0,cool:0},posts:[],heat:0,hot:false,col:{},spec:1,gas:1,econ2:1,look:{body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},own:{},q:{i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},relics:{},lore:{},cargo:ORES.map(()=>0),msgs:{},fuel:30,hp:30,trip:{res:false,pods:0}};calc();spawn();save()}
+ K.fuelK=Math.max(.45,K.fuelK);K.fallK=Math.max(.2,K.fallK);K.lavaK=Math.max(.18,K.lavaK);K.heatK=Math.max(.4,K.heatK);if(Rl.lance)K.blastK*=.8;K.blastK=Math.max(.2,K.blastK)}
+function newGame(){const seed=Date.now()%1e9|0;S={seed,tiles:gen(seed),cash:20,up:{drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]},items:{kit:0,can:0,beacon:0,dyn:0,c4:0,post:0,cool:0},posts:[],heat:0,hot:false,col:{},spec:1,gas:1,gas2:1,econ2:1,look:{body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},own:{},q:{i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},relics:{},lore:{},cargo:ORES.map(()=>0),msgs:{},fuel:30,hp:30,trip:{res:false,pods:0}};calc();spawn();save()}
 function spawn(){P={x:5.1,y:SURF-.8,vx:0,vy:0,w:.8,h:.8,face:1,gr:false,drill:null,thrust:false,cd:0,odo:0}}
 const SAVE_KEY='deepcore2';
 function encode(){return JSON.stringify(Object.assign({},S,{tiles:btoa(String.fromCharCode.apply(null,S.tiles))}))}
 function migrate(o){const d={drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]};o.up=Object.assign(d,o.up||{});for(const k in d)if(!Array.isArray(o.up[k])||o.up[k].length!==3)o.up[k]=[0,0,0];
- o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(!o.econ2){o.econ2=1;if(o.cash>200000)o.cash=Math.round(200000+(o.cash-200000)*.25)}if(o.relics&&o.relics.quake){delete o.relics.quake;o.relics.scanner=1}if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
+ o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(!o.econ2){o.econ2=1;if(o.cash>200000)o.cash=Math.round(200000+(o.cash-200000)*.25)}if(o.relics&&o.relics.quake){delete o.relics.quake;o.relics.scanner=1}if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}if(!o.gas2){const t=o.tiles;for(let i=0;i<t.length;i++)if(t[i]===GAS&&((i*2654435761>>>0)%100)>=59)t[i]=DIRT;o.gas2=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
  const c=o.cargo||[];o.cargo=ORES.map((_,i)=>c[i]||0);o.cash=+o.cash||0;o.fuel=+o.fuel||30;o.hp=+o.hp||30;o.ver=3;return o}
 function expand(old,seed){const f=gen(seed),t=f.slice();for(let y=0;y<OLDH-4;y++)for(let x=0;x<OLDW;x++){const v=old[y*OLDW+x];if(v!==ORE0+9)t[y*W+x]=v}
  for(let i=0;i<f.length;i++)if(isLore(f[i]))t[i]=f[i];return t}
@@ -707,7 +707,7 @@ function gasBlast(gx,gy){const q=[[gx,gy]],done=new Set();let first=true,dmax=0;
   for(let y=by-3;y<=by+3;y++)for(let x=bx-3;x<=bx+3;x++){if(x<0||x>=W||y<=SURF||y>=H-2||Math.hypot(x-bx,y-by)>Rr+.01)continue;const v=tile(x,y);if(v===AIR||guarded(x,y)||isLore(v))continue;
    if(v===GAS&&!(x===bx&&y===by)){q.push([x,y]);continue}S.tiles[y*W+x]=AIR;puff(x+.5,y+.5,4,tileCol(v,y),{sx:.9,sy:.9,v:8,life:.8})}
   puff(bx+.5,by+.5,34,'#c8ff7a',{k:'flame',v:11,life:.7,g:-2,sx:1,sy:1});puff(bx+.5,by+.5,16,'#7a8a60',{k:'smoke',v:4,life:1.4,g:-2,sx:1,sy:1});rings.push({x:bx+.5,y:by+.5,r:2.6,life:.45});
-  const dist=Math.hypot(P.x+P.w/2-(bx+.5),P.y+P.h/2-(by+.5));if(dist<4.2){dmax=Math.max(dmax,(16+d*.09)*(1-dist/4.6)*Math.min(1,K.lavaK*1.4)*(1+.25*Math.min(3,done.size-1)));P.vy=-6;P.drill=null;P.gr=false}
+  const dist=Math.hypot(P.x+P.w/2-(bx+.5),P.y+P.h/2-(by+.5));if(dist<4.2){dmax=Math.max(dmax,(14+d*.075)*(1-dist/4.6)*K.blastK*(1+.15*Math.min(3,done.size-1)));P.vy=-6;P.drill=null;P.gr=false}
   if(first){toast('💥 GAS POCKET!');first=false}}
  if(dmax>1)hurt(dmax);sfx.boom(true);flash=.3;shake=.6}
 function sweep(x,y){if(x<0||x>=W||y<SURF||y>=H-2)return;const v=tile(x,y);if(v===AIR||guarded(x,y)||(hardMsg(v,y)&&!((v===ROCK&&K.wideRock)||(v===OBS&&K.wideObs))))return;breakTile(x,y,false);S.fuel-=.2*K.fuelK;S.heat=Math.min(100,S.heat+3*K.heatK)}
