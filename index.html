@@ -84,6 +84,8 @@ button.ghost{width:100%;margin-top:10px;background:transparent;color:#cdb9a6;bor
 .keys{font-size:18px;color:#cdb9a6;margin-top:10px;line-height:1.3}
 .touch .keys.k{display:none}.keys.t{display:none}.touch .keys.t{display:block}
 textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;background:#120a10;color:var(--ink);border:2px solid #000;border-radius:6px;padding:8px;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto;word-break:break-all}
+#setBtn{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:8px;width:44px;height:44px;border-radius:10px;border:2px solid #fff3;background:#000a;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:4}
+#hud{padding-right:60px}
 #qt{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 54px);max-width:min(70vw,420px);font-size:18px;color:#e7d0ff;text-shadow:2px 2px 0 #000;pointer-events:none;line-height:1.05}
 #qt.done{color:#8fe3a2}
 .who{font:10px "Press Start 2P",monospace;color:var(--hz);line-height:1.5}
@@ -108,6 +110,7 @@ textarea{width:100%;height:84px;margin-top:8px;font:16px ui-monospace,monospace;
   <div class="m" id="cash">$0</div>
   <div class="m" id="depth">SURFACE</div>
 </div>
+<button id="setBtn" aria-label="Settings">⚙</button>
 <div id="qt"></div>
 <div id="side"></div>
 <div id="joy"><span class="ar au">▲</span><span class="ar ad">▼</span><span class="ar al">◀</span><span class="ar ar2">▶</span><div id="knob"></div><div id="joyHint">push to move</div></div>
@@ -375,6 +378,7 @@ const jend=e=>{if(e.pointerId!==jid)return;jid=null;setKnob(0,0);joy.classList.r
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,jend));
 function openSet(){$('setOv').classList.add('open')}
 for(const [id,key] of [['segStick','stick'],['segSize','size'],['segBuzz','buzz']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SET[key]=key==='buzz'?b.dataset.v==='1':b.dataset.v;applySet()});
+$('setBtn').addEventListener('click',openSet);
 $('setClose').addEventListener('click',()=>$('setOv').classList.remove('open'));
 $('storyOk').addEventListener('click',nextStory);
 function readInput(){
@@ -458,7 +462,7 @@ function station(){if(!P||!P.gr||P.drill)return null;const c=P.x+P.w/2,b=P.y+P.h
 function usePod(){if(!started||shopOpen||!S.trip.pods||!cargoV())return;const v=sellAll();S.trip.pods--;
  puff(P.x+.4,P.y,14,'#ffb347',{k:'flame',vy:-8,v:1.5,life:.7,g:-4});toast('Cargo pod launched! Sold for $'+fmt(v)+'.');renderSide()}
 let sideKey='';
-function renderSide(){const it=['<button class="sb" data-it="set" aria-label="Settings">⚙</button>'].concat(Object.keys(ITEMS).filter(k=>S.items[k]>0).map(k=>`<button class="sb" data-it="${k}" aria-label="${ITEMS[k].n}">${ITEMS[k].i} ${S.items[k]}</button>`));
+function renderSide(){const it=[].concat(Object.keys(ITEMS).filter(k=>S.items[k]>0).map(k=>`<button class="sb" data-it="${k}" aria-label="${ITEMS[k].n}">${ITEMS[k].i} ${S.items[k]}</button>`));
  if(K.pods)it.push(`<button class="sb" data-it="pod" aria-label="Launch cargo pod" ${S.trip.pods&&cargoV()?'':'disabled style="opacity:.4"'}>🚀 POD ${S.trip.pods}</button>`);
  const h=it.join('');if(h!==sideKey){sideKey=h;$('side').innerHTML=h}}
 $('side').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;const k=b.dataset.it;if(k==='set')openSet();else if(k==='pod')usePod();else useItem(k)});
