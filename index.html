@@ -170,19 +170,19 @@ const isOre=v=>v>=ORE0&&v<LORE0,isLore=v=>v>=LORE0&&v<LORE0+2,isFos=v=>v>=FOS0&&
 const ORES=[
  {n:'Copper',v:25,min:0,c:'#4fe0c0',w:10},{n:'Iron',v:50,min:8,c:'#c9c0b8',w:9},
  {n:'Silver',v:110,min:30,c:'#eef4ff',w:8},{n:'Gold',v:250,min:58,c:'#ffd23f',w:7},
- {n:'Platinum',v:600,min:92,c:'#9fd8ff',w:6},{n:'Emerald',v:1400,min:135,c:'#2fe07a',w:5},
- {n:'Ruby',v:3500,min:185,c:'#ff3358',w:4},{n:'Diamond',v:9000,min:245,c:'#b8fbff',w:3},
- {n:'Voidstone',v:25000,min:310,c:'#b26bff',w:2},{n:'Core Relic',v:250000,min:1e9,c:'#ffffff',w:0},
- {n:'Starmetal',v:60000,min:360,c:'#ffe8a8',w:1.6},
- {n:'Crude Oil',v:180,min:1e9,c:'#22222a',w:0},
- {n:'Raptor Claw',v:2500,min:1e9,c:'#e9dfc8',w:0},{n:'T-Rex Tooth',v:3500,min:1e9,c:'#e9dfc8',w:0},{n:'Giant Rib',v:3000,min:1e9,c:'#e9dfc8',w:0},
- {n:'Spiked Vertebra',v:4000,min:1e9,c:'#e9dfc8',w:0},{n:'Thunder Femur',v:5000,min:1e9,c:'#e9dfc8',w:0},{n:'Ancient Skull',v:9000,min:1e9,c:'#e9dfc8',w:0},
- {n:'Golden Idol',v:12000,min:1e9,c:'#ffd23f',w:0},{n:'Star Map',v:15000,min:1e9,c:'#7fe8ff',w:0},{n:'Glyph Tablet',v:14000,min:1e9,c:'#9fd8ff',w:0},
- {n:'Obsidian Mask',v:18000,min:1e9,c:'#c77dff',w:0},{n:'Ancient Gear',v:16000,min:1e9,c:'#d0904a',w:0},{n:'Crystal Skull',v:30000,min:1e9,c:'#b8fbff',w:0}];
+ {n:'Platinum',v:550,min:92,c:'#9fd8ff',w:6},{n:'Emerald',v:1100,min:135,c:'#2fe07a',w:5},
+ {n:'Ruby',v:2200,min:185,c:'#ff3358',w:4},{n:'Diamond',v:4500,min:245,c:'#b8fbff',w:3},
+ {n:'Voidstone',v:9000,min:310,c:'#b26bff',w:2},{n:'Core Relic',v:250000,min:1e9,c:'#ffffff',w:0},
+ {n:'Starmetal',v:18000,min:360,c:'#ffe8a8',w:1.6},
+ {n:'Crude Oil',v:120,min:1e9,c:'#22222a',w:0},
+ {n:'Raptor Claw',v:1500,min:1e9,c:'#e9dfc8',w:0},{n:'T-Rex Tooth',v:2000,min:1e9,c:'#e9dfc8',w:0},{n:'Giant Rib',v:1800,min:1e9,c:'#e9dfc8',w:0},
+ {n:'Spiked Vertebra',v:2400,min:1e9,c:'#e9dfc8',w:0},{n:'Thunder Femur',v:3000,min:1e9,c:'#e9dfc8',w:0},{n:'Ancient Skull',v:5000,min:1e9,c:'#e9dfc8',w:0},
+ {n:'Golden Idol',v:6000,min:1e9,c:'#ffd23f',w:0},{n:'Star Map',v:8000,min:1e9,c:'#7fe8ff',w:0},{n:'Glyph Tablet',v:7000,min:1e9,c:'#9fd8ff',w:0},
+ {n:'Obsidian Mask',v:9000,min:1e9,c:'#c77dff',w:0},{n:'Ancient Gear',v:8000,min:1e9,c:'#d0904a',w:0},{n:'Crystal Skull',v:15000,min:1e9,c:'#b8fbff',w:0}];
 const OILC=11,FOSC=12,ARTC=18;
 const PATHS={
  drill:{n:'Drill',p:[
-  {n:'Speed',t:['Hardened bit: 1.25× faster','Tuned gearbox: 1.5× faster','Turbo gearbox: 1.85× faster','Overdrive: 2.25× faster','Hyperdrive: 2.7× faster','Singularity drive: 3.2× faster']},
+  {n:'Speed',t:['Hardened bit: 1.4× faster','Tuned gearbox: 1.9× faster','Turbo gearbox: 2.6× faster','Overdrive: 3.5× faster','Hyperdrive: 4.6× faster','Singularity drive: 6× faster']},
   {n:'Width',t:['Wide bit: digs 3 tiles across (sideways it cuts upward, floor stays flat)','Ore splitter: 10% chance of double ore','Ore splitter II: 20% double ore','Rock breaker: wide cut smashes boulders','Ore splitter III: 30% double ore','Obsidian breaker: wide cut smashes obsidian']},
   {n:'Hardness',t:['Carbide tips: drills boulders','Tungsten tips: boulders 25% faster','Diamond tips: drills obsidian','Deep-rated bit: deep ground 30% softer','Plasma edge: deep ground 60% softer, hard rock 2× faster','Plasma core: deep ground 80% softer']}]},
  hull:{n:'Hull',p:[
@@ -194,14 +194,14 @@ const PATHS={
   {n:'Efficiency',t:['Tuned injectors: −10% fuel use','Turbo injectors: −18% fuel use','Hybrid cells: −25% fuel use','Fuel cells: −32% fuel use','Fusion cell: −38% fuel use','Zero-point cell: −44% fuel use']},
   {n:'Safety',t:['Reserve tank: auto 20% refill once per trip','Big reserve: 30% refill','Reclaimer: each ore refunds 0.4 L','Reclaimer II: each ore refunds 0.6 L','Auto-recall: run dry and teleport home, cargo kept','Lifeline: 50% reserve and 0.8 L per ore']}]},
  cargo:{n:'Cargo',p:[
-  {n:'Capacity',t:['Bigger bay: +5 slots','Expanded bay: +12 slots','Twin hold: +20 slots','Expanded hold: +32 slots','Mega hold: +48 slots','Titan hold: +70 slots']},
-  {n:'Refinery',t:['Ore sorter: +5% sell price','Crusher: +10% sell price','Smelter: +16% sell price','Refinery: +22% sell price','Purifier: +30% sell price','Star forge: +40% sell price']},
+  {n:'Capacity',t:['Bigger bay: +5 slots','Expanded bay: +10 slots','Twin hold: +16 slots','Expanded hold: +24 slots','Mega hold: +34 slots','Titan hold: +46 slots']},
+  {n:'Refinery',t:['Ore sorter: +5% sell price','Crusher: +9% sell price','Smelter: +13% sell price','Refinery: +18% sell price','Purifier: +24% sell price','Star forge: +30% sell price']},
   {n:'Logistics',t:['Smart hold: when full, swaps out your cheapest ore','Cargo pod: ship cargo home once per trip','Pod rack: 2 pods per trip','Pod rack II: 3 pods per trip','Pod launcher: 4 pods per trip','Pod network: 5 pods per trip']}]},
  engine:{n:'Engine',p:[
   {n:'Thrust',t:['Boosters: +15% lift','Twin boosters: +30% lift','Twin jets: +50% lift','Afterburners: +70% lift','Rocket pack: +95% lift','Ion thrusters: +120% lift']},
   {n:'Speed',t:['Geared treads: +15% speed','Sport treads: +30% speed','Racing treads: +45% speed','Rally treads: +60% speed','Turbo treads: +80% speed','Hyper treads: +100% speed']},
   {n:'Anti-grav',t:['Hover fins: −12% gravity','Lift fins: −20% gravity','Lift field: +30% climb speed','Grav plates: −30% gravity, +40% climb','Anti-grav core: −40% gravity, +50% climb','Zero-G drive: −45% gravity, +60% climb']}]}};
-const TC=[1200,3500,9000,22000,50000,110000];
+const TC=[2000,6000,18000,50000,130000,320000];
 const LOOKS={
  body:{n:'Paint',o:[{id:'yellow',n:'Hazard Yellow',c:'#f0b429',p:0},{id:'orange',n:'Safety Orange',c:'#ff7a1a',p:800},{id:'red',n:'Fire Red',c:'#d8362f',p:800},{id:'blue',n:'Cobalt Blue',c:'#2f6fe0',p:800},
   {id:'green',n:'Moss Green',c:'#4f9a3a',p:800},{id:'teal',n:'Copper Patina',c:'#3fb8a0',p:1500},{id:'white',n:'Arctic White',c:'#e8ecf0',p:1500},{id:'pink',n:'Hot Pink',c:'#ff5fa8',p:2500},
@@ -427,20 +427,20 @@ const cargoN=()=>S.cargo.reduce((a,b)=>a+b,0),keepCore=()=>S.q&&S.q.i<MAIN.lengt
 function sellAll(){const v=Math.floor(cargoV()*K.sellK),c=S.cargo.slice();if(keepCore())c[9]=0;onSell(c);const core=keepCore()?S.cargo[9]:0;S.cargo=ORES.map(()=>0);S.cargo[9]=core;S.cash+=v;return v}
 const A_=(arr,l)=>arr[Math.min(l,arr.length-1)];
 function calc(){const u=S.up,d=u.drill,h=u.hull,f=u.fuel,c=u.cargo,e=u.engine;K={
- drillPow:A_([1,1.25,1.5,1.85,2.25,2.7,3.2],d[0]),wide:d[1]>=1?1:0,dbl:A_([0,0,.1,.2,.2,.3,.3],d[1]),wideRock:d[1]>=4,wideObs:d[1]>=6,
+ drillPow:A_([1,1.4,1.9,2.6,3.5,4.6,6],d[0]),wide:d[1]>=1?1:0,dbl:A_([0,0,.1,.2,.2,.3,.3],d[1]),wideRock:d[1]>=4,wideObs:d[1]>=6,
  rockOK:d[2]>=1,obsOK:d[2]>=3,depthK:A_([1,1,1,1,.7,.4,.2],d[2]),hardK:A_([1,1,.75,.75,.75,.5,.45],d[2]),
  maxHP:30+A_([0,20,45,80,130,200,300],h[0]),fallK:A_([1,.8,.65,.5,.4,.32,.25],h[1]),lavaK:A_([1,.8,.65,.5,.4,.3,.22],h[2]),heatK:A_([1,.9,.8,.7,.62,.55,.5],h[2]),
  maxFuel:30+A_([0,15,35,60,100,150,220],f[0]),fuelK:A_([1,.9,.82,.75,.68,.62,.56],f[1]),reserve:f[2]>=1,resAmt:A_([0,.2,.3,.3,.3,.3,.5],f[2]),reclaim:A_([0,0,0,.4,.6,.6,.8],f[2]),autoRecall:f[2]>=5,
- cap:7+A_([0,5,12,20,32,48,70],c[0]),sellK:A_([1,1.05,1.1,1.16,1.22,1.3,1.4],c[1]),swap:c[2]>=1,pods:A_([0,0,1,2,3,4,5],c[2]),
+ cap:7+A_([0,5,10,16,24,34,46],c[0]),sellK:A_([1,1.05,1.09,1.13,1.18,1.24,1.3],c[1]),swap:c[2]>=1,pods:A_([0,0,1,2,3,4,5],c[2]),
  thrust:A_([1,1.15,1.3,1.5,1.7,1.95,2.2],e[0]),speed:A_([1,1.15,1.3,1.45,1.6,1.8,2],e[1]),grav:A_([1,.88,.8,.8,.7,.6,.55],e[2]),climb:A_([1,1,1,1.3,1.4,1.5,1.6],e[2])};
  const Rl=S.relics||{};if(Rl.prospector)K.dbl+=.1;if(Rl.gyro)K.fallK*=.75;if(Rl.lance){K.lavaK*=.6;K.heatK*=.85}if(Rl.heart){K.fuelK*=.85;K.sellK*=1.15}if(Rl.bones)K.drillPow*=1.1;if(Rl.ancient){K.fuelK*=.85;K.heatK*=.85}
  K.fuelK=Math.max(.45,K.fuelK);K.fallK=Math.max(.2,K.fallK);K.lavaK=Math.max(.18,K.lavaK);K.heatK=Math.max(.4,K.heatK)}
-function newGame(){const seed=Date.now()%1e9|0;S={seed,tiles:gen(seed),cash:20,up:{drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]},items:{kit:0,can:0,beacon:0,dyn:0,c4:0,post:0,cool:0},posts:[],heat:0,hot:false,col:{},spec:1,gas:1,look:{body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},own:{},q:{i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},relics:{},lore:{},cargo:ORES.map(()=>0),msgs:{},fuel:30,hp:30,trip:{res:false,pods:0}};calc();spawn();save()}
+function newGame(){const seed=Date.now()%1e9|0;S={seed,tiles:gen(seed),cash:20,up:{drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]},items:{kit:0,can:0,beacon:0,dyn:0,c4:0,post:0,cool:0},posts:[],heat:0,hot:false,col:{},spec:1,gas:1,econ2:1,look:{body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},own:{},q:{i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},relics:{},lore:{},cargo:ORES.map(()=>0),msgs:{},fuel:30,hp:30,trip:{res:false,pods:0}};calc();spawn();save()}
 function spawn(){P={x:5.1,y:SURF-.8,vx:0,vy:0,w:.8,h:.8,face:1,gr:false,drill:null,thrust:false,cd:0,odo:0}}
 const SAVE_KEY='deepcore2';
 function encode(){return JSON.stringify(Object.assign({},S,{tiles:btoa(String.fromCharCode.apply(null,S.tiles))}))}
 function migrate(o){const d={drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]};o.up=Object.assign(d,o.up||{});for(const k in d)if(!Array.isArray(o.up[k])||o.up[k].length!==3)o.up[k]=[0,0,0];
- o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(o.relics&&o.relics.quake){delete o.relics.quake;o.relics.scanner=1}if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
+ o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(!o.econ2){o.econ2=1;if(o.cash>200000)o.cash=Math.round(200000+(o.cash-200000)*.25)}if(o.relics&&o.relics.quake){delete o.relics.quake;o.relics.scanner=1}if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
  const c=o.cargo||[];o.cargo=ORES.map((_,i)=>c[i]||0);o.cash=+o.cash||0;o.fuel=+o.fuel||30;o.hp=+o.hp||30;o.ver=3;return o}
 function expand(old,seed){const f=gen(seed),t=f.slice();for(let y=0;y<OLDH-4;y++)for(let x=0;x<OLDW;x++){const v=old[y*OLDW+x];if(v!==ORE0+9)t[y*W+x]=v}
  for(let i=0;i<f.length;i++)if(isLore(f[i]))t[i]=f[i];return t}
@@ -611,7 +611,7 @@ function qHTML(ro){const m=MAIN[S.q.i];let h='<h3>CONTRACTS <i>claim at any stat
  if(m){const p=qProg(m);h+=`<div class="card"><div class="ct"><b>📜 ${m.t}</b></div><small>${m.d}</small><small class="${p.done?'own':''}">${p.text}</small><small>Reward: ${rwStr(m.rw)}</small>${ro?'':`<button class="b" data-a="claim" ${p.done?'':'disabled'}>${p.done?'CLAIM':'IN PROGRESS'}</button>`}</div>`}
  else h+='<small class="cl">Story complete. More contracts coming in a future update.</small>';
  const sd=S.q.side;if(sd){const ok=sd.have>=sd.n;h+=`<div class="card"><div class="ct"><b>📦 Side job</b></div><small>Sell ${sd.n} ${ORES[sd.ore].n}. Bonus on top of the sale price.</small><small class="${ok?'own':''}">Sold ${Math.min(sd.have,sd.n)}/${sd.n}</small><small>Reward: $${fmt(sd.rw)}</small>${ro?'':`<button class="b" data-a="claimS" ${ok?'':'disabled'}>${ok?'CLAIM':'IN PROGRESS'}</button>`}</div>`}
- h+='<h3>COLLECTIONS <i>found while digging</i></h3>'+[['f','🦴 Fossils',FOSN,'$30,000 + Fossil Bit relic'],['a','🏺 Ancient relics',ARTN,'$80,000 + Ancient Battery relic']].map(([k,t,Lx,rw])=>{const n=[0,1,2,3,4,5].filter(j=>S.col[k+j]).length;return `<div class="card"><div class="ct"><b>${t}</b><span style="color:#cdb9a6">${n}/6</span></div><small>${S.col[k+'done']?'Complete! Reward collected.':'Complete the set: '+rw}</small><div class="colrow">${Lx.map((x,j)=>`<span class="ci ${S.col[k+j]?'got':''}">${S.col[k+j]?x.n:'???'}</span>`).join('')}</div></div>`}).join('');
+ h+='<h3>COLLECTIONS <i>found while digging</i></h3>'+[['f','🦴 Fossils',FOSN,'$20,000 + Fossil Bit relic'],['a','🏺 Ancient relics',ARTN,'$50,000 + Ancient Battery relic']].map(([k,t,Lx,rw])=>{const n=[0,1,2,3,4,5].filter(j=>S.col[k+j]).length;return `<div class="card"><div class="ct"><b>${t}</b><span style="color:#cdb9a6">${n}/6</span></div><small>${S.col[k+'done']?'Complete! Reward collected.':'Complete the set: '+rw}</small><div class="colrow">${Lx.map((x,j)=>`<span class="ci ${S.col[k+j]?'got':''}">${S.col[k+j]?x.n:'???'}</span>`).join('')}</div></div>`}).join('');
  const rk=Object.keys(S.relics);if(rk.length)h+='<h3>RELICS <i>only from contracts</i></h3>'+rk.map(k=>`<div class="row"><div><b style="color:${RELICS[k].c}">◆ ${RELICS[k].n}</b><small>${RELICS[k].d}</small></div></div>`).join('');
  return h}
 const storyQ=[];let storyOpen=false;
@@ -621,7 +621,7 @@ function nextStory(){const s=storyQ.shift();if(!s){storyOpen=false;$('story').cl
 const FOSN=ORES.slice(FOSC,FOSC+6),ARTN=ORES.slice(ARTC,ARTC+6);
 function collect(set,i){const key=set+i;if(S.col[key])return;S.col[key]=1;const L=set==='f'?FOSN:ARTN,n=[0,1,2,3,4,5].filter(j=>S.col[set+j]).length;
  tone(660,.12,'triangle',.15);tone(990,.25,'triangle',.13,.1);toast((set==='f'?'🦴 New fossil: ':'🏺 New relic: ')+L[i].n+' ('+n+'/6)');
- if(n===6&&!S.col[set+'done']){S.col[set+'done']=1;const rw=set==='f'?{cash:30000,relic:'bones'}:{cash:80000,relic:'ancient'};S.cash+=rw.cash;S.relics[rw.relic]=1;calc();sfx.quest();
+ if(n===6&&!S.col[set+'done']){S.col[set+'done']=1;const rw=set==='f'?{cash:20000,relic:'bones'}:{cash:50000,relic:'ancient'};S.cash+=rw.cash;S.relics[rw.relic]=1;calc();sfx.quest();
   story(set==='f'?'🦴 FOSSIL COLLECTION COMPLETE':'🏺 ANCIENT COLLECTION COMPLETE',set==='f'?'Six fossils from creatures that should never have lived on Mars. Vera wants the scans. The Company wants them buried.':'Six relics from a civilization older than anything on Earth. Every one of them points down, toward the Core.',rwStr(rw))}save(true)}
 function foundLore(i,tx,ty){if(S.lore[i])return;sfx.quest();S.lore[i]=1;floater(tx+.5,ty,'FOUND: '+LORE[i].n,LORE[i].c);story('🔎 FOUND: '+LORE[i].n.toUpperCase(),LORE[i].tx,'Report back at any station to claim the contract.');save(true)}
 const tpC={};function tilePos(v){const c=tpC[v];if(c&&c.p&&S.tiles[c.p[1]*W+c.p[0]]===v)return c.p;if(c&&!c.p&&now-c.t<2)return null;
@@ -652,7 +652,7 @@ function moveX(dx){P.x+=dx;if(hits(P.x,P.y)){P.x=dx>0?Math.floor(P.x+P.w-1e-6)-P
 function moveY(dy){P.y+=dy;if(hits(P.x,P.y)){if(dy>0){P.y=Math.floor(P.y+P.h-1e-6)-P.h;P.gr=true}else P.y=Math.floor(P.y)+1;return true}if(P.y<-2){P.y=-2;P.vy=0}return false}
 const atBase=()=>!!station();
 function hardMsg(v,ty){if(ty>=H-2)return'Bedrock';if(v===ROCK&&!K.rockOK)return'Boulder: needs Carbide tips';if(v===OBS&&!K.obsOK)return'Obsidian: needs Diamond tips';return''}
-function drillTime(v,ty){const d=Math.max(0,ty-SURF),h=v===GAS?1:isLore(v)?1.5:v===OIL?.7:isFos(v)?1.4:isArt(v)?1.8:isOre(v)?1.15+(v-ORE0)*.12:v===ROCK?2.6*K.hardK:v===OBS?4*K.hardK:1;return .32*h*(1+d/55*K.depthK)/K.drillPow}
+function drillTime(v,ty){const d=Math.max(0,ty-SURF),h=v===GAS?1:isLore(v)?1.5:v===OIL?.7:isFos(v)?1.4:isArt(v)?1.8:isOre(v)?1.15+(v-ORE0)*.12:v===ROCK?2.6*K.hardK:v===OBS?4*K.hardK:1;return .32*h*(1+d/110*K.depthK)/K.drillPow}
 function tryDrill(tx,ty,dir){if(tx<0||tx>=W||ty>=H)return;const v=tile(tx,ty);if(v===AIR)return;if(guarded(tx,ty)){if(P.cd<=0){floater(tx+.5,ty,onPad(tx,ty)?'Concrete pad':'Station floor','#7fe08a');P.cd=1.2}return}
  const m=hardMsg(v,ty);if(m){if(P.cd<=0){floater(tx+.5,ty,m,'#d9cfe6');P.cd=1.2;sfx.deny()}return}
  if(S.hot){if(P.cd<=0){floater(tx+.5,ty,'Too hot!','#ff7a5a');P.cd=1;sfx.deny()}return}
