@@ -242,7 +242,7 @@ const MSGS=[[20,'TRANSMISSION — Seismic sensors picked up something rhythmic b
 const LORE=[{n:"Crew 7's Black Box",c:'#ff8a2a',d:118,tx:"A battered orange flight box, still blinking after all these years. Its speaker crackles: \"...walls are warm... something is down here with us...\" Then static."},
  {n:"Crew 7's Logbook",c:'#4fe0c0',d:210,tx:"A scorched logbook with a steel clasp. The last entry is scrawled in a hurry: \"The Company knew. They sent us down for IT, not ore. It hums when you get close. It KNOWS.\""}];
 const RELICS={prospector:{n:"Prospector's Bit",d:'+10% chance of double ore',c:'#ffd23f'},gyro:{n:'Gyro Stabilizer',d:'−25% fall damage',c:'#7fd0ff'},
- lance:{n:'Thermal Lance',d:'Lava hurts 40% less, drill runs cooler',c:'#ff7a1a'},quake:{n:'Quake Bit',d:'Every 12th tile you drill sets off a free 3×3 blast',c:'#c77dff'},
+ lance:{n:'Thermal Lance',d:'Lava hurts 40% less, drill runs cooler',c:'#ff7a1a'},scanner:{n:'Gas Scanner',d:'Hidden gas pockets glow green so you can avoid them',c:'#9dff6a'},
  compass:{n:'Void Compass',d:'An arrow points the way to the Core',c:'#b26bff'},bones:{n:'Fossil Bit',d:'Drill 10% faster',c:'#e9dfc8'},ancient:{n:'Ancient Battery',d:'−15% fuel use and −15% drill heat',c:'#7fe8ff'},heart:{n:'Core Heart',d:'Fuel use −15% and ore sells for +15%',c:'#ffffff'}};
 const MAIN=[
  {t:'First Shift',d:'Sell 10 Copper at any station.',goal:{sell:{0:10}},rw:{cash:400,items:{dyn:2}},
@@ -263,9 +263,9 @@ const MAIN=[
  {t:'Deep Pockets',d:'Sell 3 Emeralds and 2 Rubies.',goal:{sell:{5:3,6:2}},rw:{cash:20000,items:{c4:2}},
   intro:"The Company's watching your numbers now. They want gems. Three emeralds, two rubies.",
   outro:"Upstairs is very happy. Too happy. They asked me how deep you've gone, twice. Here's your bonus. Keep it quiet."},
- {t:'The Logbook',d:"Find Crew 7's logbook (around 2,700 ft). Follow the teal signal arrow.",goal:{find:1},rw:{relic:'quake',cash:8000},
+ {t:'The Logbook',d:"Find Crew 7's logbook (around 2,700 ft). Follow the teal signal arrow.",goal:{find:1},rw:{relic:'scanner',cash:8000},
   intro:"The black box mentioned a logbook. Their foreman wrote everything down. It should be deeper. Be careful.",
-  outro:"'The Company knew. They sent us down for IT, not ore.' ...I didn't know. I swear I didn't. Take their quake bit. Dig fast."},
+  outro:"'The Company knew. They sent us down for IT, not ore.' ...I didn't know. I swear I didn't. Take their gas scanner. Crew 7 learned the hard way what's hiding in that rock."},
  {t:'Heartbeat',d:'Reach 4,000 ft deep.',goal:{depth:320},rw:{relic:'compass',items:{beacon:1}},
   intro:"Every sensor I have is picking up the same rhythm now. Like a heartbeat. Get to 4,000 feet and tell me what you hear.",
   outro:"I rigged a compass to the heartbeat. It only points one way: toward whatever Crew 7 found. A recall beacon too, in case it doesn't want you to leave."},
@@ -440,7 +440,7 @@ function spawn(){P={x:5.1,y:SURF-.8,vx:0,vy:0,w:.8,h:.8,face:1,gr:false,drill:nu
 const SAVE_KEY='deepcore2';
 function encode(){return JSON.stringify(Object.assign({},S,{tiles:btoa(String.fromCharCode.apply(null,S.tiles))}))}
 function migrate(o){const d={drill:[0,0,0],hull:[0,0,0],fuel:[0,0,0],cargo:[0,0,0],engine:[0,0,0]};o.up=Object.assign(d,o.up||{});for(const k in d)if(!Array.isArray(o.up[k])||o.up[k].length!==3)o.up[k]=[0,0,0];
- o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
+ o.items=o.items||{};for(const k in ITEMS)o.items[k]=o.items[k]||0;o.posts=Array.isArray(o.posts)?o.posts:[];o.msgs=o.msgs||{};o.trip=o.trip||{res:false,pods:0};o.heat=+o.heat||0;o.col=o.col||{};if(o.relics&&o.relics.quake){delete o.relics.quake;o.relics.scanner=1}if(!o.spec){addSpecials(o.tiles,o.seed||1);o.spec=1}if(!o.gas){addGas(o.tiles,o.seed||1);o.gas=1}o.hot=!!o.hot;o.look=Object.assign({body:'yellow',finish:'gloss',trim:'auto',decal:'hazard',kit:'none',dstyle:'cone',bit:'steel',glass:'blue',flame:'auto',glow:'none',wheel:'auto'},o.look||{});o.own=o.own||{};o.q=Object.assign({i:0,cnt:{},side:null,shown:-1,maxD:0,drilled:0,note:-1},o.q||{});o.relics=o.relics||{};o.lore=o.lore||{};
  const c=o.cargo||[];o.cargo=ORES.map((_,i)=>c[i]||0);o.cash=+o.cash||0;o.fuel=+o.fuel||30;o.hp=+o.hp||30;o.ver=3;return o}
 function expand(old,seed){const f=gen(seed),t=f.slice();for(let y=0;y<OLDH-4;y++)for(let x=0;x<OLDW;x++){const v=old[y*OLDW+x];if(v!==ORE0+9)t[y*W+x]=v}
  for(let i=0;i<f.length;i++)if(isLore(f[i]))t[i]=f[i];return t}
@@ -680,7 +680,7 @@ function gasBlast(gx,gy){const q=[[gx,gy]],done=new Set();let first=true,dmax=0;
   if(first){toast('💥 GAS POCKET!');first=false}}
  if(dmax>1)hurt(dmax);sfx.boom(true);flash=.3;shake=.6}
 function sweep(x,y){if(x<0||x>=W||y<SURF||y>=H-2)return;const v=tile(x,y);if(v===AIR||guarded(x,y)||(hardMsg(v,y)&&!((v===ROCK&&K.wideRock)||(v===OBS&&K.wideObs))))return;breakTile(x,y,false);S.fuel-=.2*K.fuelK;S.heat=Math.min(100,S.heat+3*K.heatK)}
-function finishDrill(){const {tx,ty,dir}=P.drill;P.drill=null;P.vx=P.vy=0;breakTile(tx,ty,true);S.q.drilled++;if(S.relics.quake&&S.q.drilled%12===0){blast(1.5,false);floater(tx+.5,ty,'QUAKE!','#c77dff')}
+function finishDrill(){const {tx,ty,dir}=P.drill;P.drill=null;P.vx=P.vy=0;breakTile(tx,ty,true);S.q.drilled++;
  for(let k=1;k<=K.wide;k++){if(dir==='down'){breakTile(tx-k,ty);breakTile(tx+k,ty)}else{breakTile(tx,ty-2*k+1);breakTile(tx,ty-2*k)}}}
 function update(dt){
  readInput();P.cd-=dt;const {left:L,right:R,up:U,down:D}=inp;
@@ -698,7 +698,6 @@ function update(dt){
   P.vx=Math.max(-maxV,Math.min(maxV,P.vx));
   P.thrust=U;if(U)P.vy-=26*K.thrust*inp.ut*dt;P.vy+=18*K.grav*dt;P.vy=Math.max(-6.5*Math.sqrt(K.thrust)*K.climb,Math.min(22,P.vy));
   moveX(P.vx*dt);if(P.gr)P.odo+=P.vx*dt;const vb=P.vy;P.gr=false;
-  {const cc=Math.floor(P.x+P.w/2),cr=Math.floor(P.y+P.h/2);if(K.wide&&(cc!==P.lc||cr!==P.lr)&&cr>=SURF){if((L||R)&&!D){sweep(cc,cr-1);sweep(cc,cr-2)}else if(D){sweep(cc-1,cr);sweep(cc+1,cr)}}P.lc=cc;P.lr=cr}
   if(moveY(P.vy*dt)){if(vb>4&&P.gr){sfx.land(vb)}if(vb>4&&P.gr)puff(P.x+.4,P.y+P.h,6,'#b89a88',{k:'smoke',v:2,vy:-.5,life:.5,g:-1});if(vb>10.5&&P.gr)hurt((vb-10.5)*3.2*K.fallK);P.vy=0}
   if(U&&Math.random()<.7)puff(P.x+.4,P.y+P.h,1,S.up.engine[2]?'#7fd0ff':'#ffb347',{k:'flame',v:1,vy:3,life:.3,g:2});
   {const row=Math.floor(P.y+P.h/2),side=!D&&(!P.gr||!U);
@@ -871,6 +870,7 @@ function render(dt){
   if(v===LAVA){ctx.drawImage(lavaT[lf],X,Y,TS,TS);glows.push([X,Y,'#ff6a1a',.32])}else ctx.drawImage(dirtT[b][(x*7+y*13)%3],X,Y,TS,TS);
   if(v===ROCK)ctx.drawImage(rockT[(x*5+y*3)%3],X,Y,TS,TS);else if(v===OBS)ctx.drawImage(obsT[(x+y)%2],X,Y,TS,TS);
   else if(v===OIL)ctx.drawImage(oilT[(now*3|0)%3],X,Y,TS,TS);
+  else if(v===GAS&&S.relics.scanner){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(now*3+x);ctx.drawImage(glow('#9dff6a'),X-TS*.3,Y-TS*.3,TS*1.6,TS*1.6);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(190,255,150,.7)';circ(ctx,X+TS*.35,Y+TS*.55,TS*.07);circ(ctx,X+TS*.6,Y+TS*.4,TS*.05)}
   else if(v===GAS){const ph=(now*.5+hash(x,y)*7)%5;if(ph<.6){ctx.fillStyle=`rgba(190,255,150,${.28*Math.sin(ph/.6*Math.PI)})`;circ(ctx,X+TS*.35,Y+TS*(.7-ph*.4),TS*.06);circ(ctx,X+TS*.6,Y+TS*(.8-ph*.5),TS*.045)}}
   else if(isFos(v))ctx.drawImage(fosT[v-FOS0],X,Y,TS,TS);
   else if(isArt(v)){ctx.drawImage(artT[v-ART0],X,Y,TS,TS);glows.push([X,Y,'#ffd27a',.18+.07*Math.sin(now*2+x)]);sparks.push([X,Y,hash(x,y)])}
