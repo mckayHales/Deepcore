@@ -212,7 +212,7 @@ const LOOKS={
   {id:'blue',n:'Blue',c:'#3f9cff',p:500},{id:'green',n:'Lime',c:'#7fe03a',p:500},{id:'pink',n:'Pink',c:'#ff6fb8',p:500},{id:'gold',n:'Gold',c:'#ffcf4a',p:3000}]},
  decal:{n:'Decals',o:[{id:'hazard',n:'Hazard band',i:'⚠️',p:0},{id:'none',n:'Clean',i:'▫️',p:0},{id:'checker',n:'Checkered',i:'🏁',p:600},{id:'num',n:'Number 07',i:'07',p:1000},
   {id:'stars',n:'Stars',i:'★',p:1200},{id:'bolt',n:'Lightning',i:'⚡',p:1500},{id:'flames',n:'Flames',i:'🔥',p:1500},{id:'skull',n:'Skull',i:'☠',p:3000}]},
- kit:{n:'Body kit',o:[{id:'none',n:'Stock',i:'—',p:0},{id:'bullbar',n:'Bull bar',i:'🛡',p:1500},{id:'lightbar',n:'Light bar',i:'💡',p:1800},{id:'spoiler',n:'Rear wing',i:'🏁',p:2000},
+ kit:{n:'Body kit',o:[{id:'none',n:'Stock',i:'—',p:0},{id:'lightbar',n:'Light bar',i:'💡',p:1800},{id:'spoiler',n:'Rear wing',i:'🏁',p:2000},
   {id:'spikes',n:'Spikes',i:'▲',p:2200},{id:'stacks',n:'Twin stacks',i:'🔥',p:2500}]},
  dstyle:{n:'Drill style',o:[{id:'cone',n:'Classic cone',i:'▶',p:0},{id:'auger',n:'Auger',i:'🌀',p:3000},{id:'twin',n:'Twin bits',i:'⏩',p:3500},{id:'saw',n:'Saw blade',i:'⚙',p:5000},{id:'claw',n:'Claw',i:'🦀',p:6000}]},
  glass:{n:'Glass',o:[{id:'blue',n:'Sky',c:'#6fc0e8',g:['#bdeeff','#3f9cd0'],p:0},{id:'amber',n:'Amber',c:'#f0b040',g:['#ffe7a8','#d08a20'],p:600},{id:'green',n:'Night vision',c:'#50c070',g:['#c8ffd0','#30a050'],p:600},
@@ -425,7 +425,7 @@ function buildDirt(){const im=ART.dirt,n=256,c=document.createElement('canvas');
  dirtTex=BC.map(bc=>{const k=[bc[0]/BC[0][0],bc[1]/BC[0][1],bc[2]/BC[0][2]],cc=document.createElement('canvas');cc.width=cc.height=n;const gg=cc.getContext('2d'),d=gg.createImageData(n,n);
   for(let i=0;i<d.data.length;i+=4){d.data[i]=src[i]*k[0];d.data[i+1]=src[i+1]*k[1];d.data[i+2]=src[i+2]*k[2];d.data[i+3]=255}gg.putImageData(d,0,0);return cc})}
 let lavaPat=null;
-for(const [k,f] of [['body','rig_body.png'],['drill','rig_drill.png'],['dirt','dirt.png'],['lava','lava.png'],['rock','rock.png'],['obs','obsidian.png'],['oil','oil.png'],['lore0','lore_0.png'],['armor','armor_plate.png'],...['bullbar','lightbar','spoiler','spikes','stacks'].map(k=>['kit_'+k,'kit_'+k+'.png']),...['auger','twin','saw','claw'].map(k=>['bit_'+k,'bit_'+k+'.png']),...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['ore'+i,'ore_'+i+'.png'])]){const im=new Image();im.onload=()=>{ART[k]=im;if(k==='dirt')buildDirt();if(k==='lava'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);lavaPat=ctx.createPattern(c,'repeat')}};im.src=ASSETS+f}
+for(const [k,f] of [['body','rig_body.png'],['drill','rig_drill.png'],['dirt','dirt.png'],['lava','lava.png'],['rock','rock.png'],['obs','obsidian.png'],['oil','oil.png'],['lore0','lore_0.png'],['armor','armor_plate.png'],...[0,1,2,3,4,5].map(i=>['fos'+i,'fossil_'+i+'.png']),...[0,1,2,3,4,5].map(i=>['art'+i,'relic_'+i+'.png']),...['bullbar','lightbar','spoiler','spikes','stacks'].map(k=>['kit_'+k,'kit_'+k+'.png']),...['auger','twin','saw','claw'].map(k=>['bit_'+k,'bit_'+k+'.png']),...[0,1,2,3,4,5,6,7,8,9,10].map(i=>['ore'+i,'ore_'+i+'.png'])]){const im=new Image();im.onload=()=>{ART[k]=im;if(k==='dirt')buildDirt();if(k==='lava'){const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);lavaPat=ctx.createPattern(c,'repeat')}};im.src=ASSETS+f}
 function artTile(im,X,Y,f=.92){const hh=TS*f,ww=hh*im.width/im.height,w2=Math.min(ww,TS*f),h2=w2*im.height/im.width;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,X+(TS-w2)/2,Y+(TS-h2)/2+TS*.02,w2,h2);ctx.imageSmoothingEnabled=false}
 function bodyFor(){const o=lk('body'),id=o.id;if(paintCache[id])return paintCache[id];const im=ART.body;if(id==='yellow')return paintCache[id]=im;
  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data,[th,ts,tl]=rgb2hsl(hex(o.c));
@@ -436,11 +436,11 @@ function rigArt(g,cx,by,s,o){const im=bodyFor(),dr=ART.drill,H=s*(o.preview?.95:
  const ug=lk('glow');if(ug.c){const uc=ug.id==='rainbow'?`hsl(${(o.t*90)%360|0},100%,60%)`:ug.c;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(0,-H*.04,1,0,-H*.04,bw*.6);gr.addColorStop(0,uc);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.6;g.fillStyle=gr;g.beginPath();g.ellipse(0,-H*.04,bw*.62,H*.16,0,0,TAU);g.fill();g.restore()}
  if(o.thrust){const fc=lk('flame').g||(S.up.engine[2]>0?['#3fa9ff','#e8f8ff']:['#ff7a1a','#fff2b0']);g.save();g.globalCompositeOperation='lighter';for(const fx of[-bw*.28,bw*.22]){const L=H*(.35+Math.random()*.25);g.fillStyle=fc[0];poly(g,[[fx-H*.09,-H*.06],[fx+H*.09,-H*.06],[fx,-H*.06+L]]);g.fillStyle=fc[1];poly(g,[[fx-H*.045,-H*.06],[fx+H*.045,-H*.06],[fx,-H*.06+L*.55]])}g.restore()}
  const kit=lk('kit').id,place=(img,fx,fyB,fw)=>{if(!img)return null;const w=fw*bw,h=w*img.height/img.width,x=-bw/2+fx*bw-w/2,y=-H+fyB*H-h;g.drawImage(img,x,y,w,h);return{x,y,w,h}};
- if(kit==='spoiler')place(ART.kit_spoiler,.12,.31,.32);if(kit==='spikes')place(ART.kit_spikes,.2,.3,.3);
+ if(kit==='spoiler')place(ART.kit_spoiler,.13,.31,.3);if(kit==='spikes')place(ART.kit_spikes,.21,.3,.28);
  g.drawImage(im,-bw/2,-H,bw,H);
  let st=null;if(kit==='stacks')st=place(ART.kit_stacks,.645,.44,.17);
  if(S.up.hull[0]>=2)place(ART.armor,.53,.73,.34);
- if(kit==='lightbar'){const r=place(ART.kit_lightbar,.83,.2,.22);if(r){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.fillStyle='#ffd27a';poly(g,[[r.x+r.w*.95,r.y+r.h*.15],[r.x+r.w*.95+H*1.4,r.y-H*.25],[r.x+r.w*.95+H*1.4,r.y+H*.55],[r.x+r.w*.95,r.y+r.h*.7]]);g.restore()}}
+ if(kit==='lightbar'){const r=place(ART.kit_lightbar,.8,.235,.2);if(r){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.fillStyle='#ffd27a';poly(g,[[r.x+r.w*.97,r.y+r.h*.05],[r.x+r.w+H*1.4,r.y-H*.3],[r.x+r.w+H*1.4,r.y+H*.4],[r.x+r.w*.97,r.y+r.h*.5]]);g.restore()}}
  if(st){const fc=lk('flame').g||['#ff7a1a','#fff2b0'];g.save();g.globalCompositeOperation='lighter';for(const fx of[.3,.7]){const x=st.x+st.w*fx,L=H*(.12+Math.random()*.1);g.globalAlpha=.6+.4*Math.random();g.fillStyle=fc[0];poly(g,[[x-st.w*.12,st.y+st.h*.05],[x+st.w*.12,st.y+st.h*.05],[x,st.y-L]]);g.fillStyle=fc[1];poly(g,[[x-st.w*.05,st.y+st.h*.05],[x+st.w*.05,st.y+st.h*.05],[x,st.y-L*.5]])}g.restore()}
  if(kit==='bullbar')place(ART.kit_bullbar,.93,.77,.24);
  const ds=lk('dstyle').id,bimg=ds!=='cone'&&ART['bit_'+ds],hf={auger:.3,twin:.62,saw:.64,claw:.66}[ds]||0,bdr=bimg||dr,bdh=bimg?H*hf:dh,bdw=bimg?bdh*bimg.width/bimg.height:dw,mx=bimg?bw/2-bw*.06:bw/2-bw*.012;
@@ -903,8 +903,8 @@ function render(dt){
   else if(v===OIL){if(ART.oil)artTile(ART.oil,X,Y,.95);else ctx.drawImage(oilT[(now*3|0)%3],X,Y,TS,TS)}
   else if(v===GAS&&S.relics.scanner){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35+.15*Math.sin(now*3+x);ctx.drawImage(glow('#9dff6a'),X-TS*.3,Y-TS*.3,TS*1.6,TS*1.6);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(190,255,150,.7)';circ(ctx,X+TS*.35,Y+TS*.55,TS*.07);circ(ctx,X+TS*.6,Y+TS*.4,TS*.05)}
   else if(v===GAS){const ph=(now*.5+hash(x,y)*7)%5;if(ph<.6){ctx.fillStyle=`rgba(190,255,150,${.28*Math.sin(ph/.6*Math.PI)})`;circ(ctx,X+TS*.35,Y+TS*(.7-ph*.4),TS*.06);circ(ctx,X+TS*.6,Y+TS*(.8-ph*.5),TS*.045)}}
-  else if(isFos(v))ctx.drawImage(fosT[v-FOS0],X,Y,TS,TS);
-  else if(isArt(v)){ctx.drawImage(artT[v-ART0],X,Y,TS,TS);glows.push([X,Y,'#ffd27a',.18+.07*Math.sin(now*2+x)]);sparks.push([X,Y,hash(x,y)])}
+  else if(isFos(v)){if(ART['fos'+(v-FOS0)])artTile(ART['fos'+(v-FOS0)],X,Y,.92);else ctx.drawImage(fosT[v-FOS0],X,Y,TS,TS)}
+  else if(isArt(v)){if(ART['art'+(v-ART0)])artTile(ART['art'+(v-ART0)],X,Y,.86);else ctx.drawImage(artT[v-ART0],X,Y,TS,TS);glows.push([X,Y,'#ffd27a',.18+.07*Math.sin(now*2+x)]);sparks.push([X,Y,hash(x,y)])}
   else if(isLore(v)){if(v===LORE0&&ART.lore0)artTile(ART.lore0,X,Y,.9);else ctx.drawImage(loreT[v-LORE0],X,Y,TS,TS);glows.push([X,Y,LORE[v-LORE0].c,.35+.15*Math.sin(now*4)])}
   else if(isOre(v)){const i=v-ORE0;if(ART['ore'+i])artTile(ART['ore'+i],X,Y,i===9?.95:.9);else ctx.drawImage(oreT[i],X,Y,TS,TS);if(i>=3)glows.push([X,Y,ORES[i].c,(i>=5?.26:.12)+.08*Math.sin(now*2+x+y)]);if(i>=2)sparks.push([X,Y,hash(x,y)])}
   const up=!solid(x,y-1),dn=y<H-1&&!solid(x,y+1),l=!solid(x-1,y),r=!solid(x+1,y);
